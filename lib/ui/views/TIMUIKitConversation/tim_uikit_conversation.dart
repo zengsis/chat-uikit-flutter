@@ -51,6 +51,9 @@ class TIMUIKitConversation extends StatefulWidget {
   /// the builder for conversation item
   final ConversationItemBuilder? itemBuilder;
 
+  /// 仅替换会话行内容，保留 SDK 的点击、滑动菜单和滚动定位外层。
+  final ConversationItemBuilder? itemContentBuilder;
+
   /// the builder for Slidable item for each conversation item, shows on narrow screens.
   final ConversationItemSlideBuilder? itemSlideBuilder;
 
@@ -86,6 +89,7 @@ class TIMUIKitConversation extends StatefulWidget {
       this.controller,
       this.itemSecondaryMenuBuilder,
       this.itemBuilder,
+      this.itemContentBuilder,
       this.isShowDraft = true,
       this.itemSlideBuilder,
       this.conversationCollector,
@@ -382,7 +386,9 @@ class _TIMUIKitConversationState extends TIMUIKitState<TIMUIKitConversation> {
                                   ? theme.conversationItemPinedBgColor
                                   : theme.conversationItemBgColor,
                           child: GestureDetector(
-                            child: TIMUIKitConversationItem(
+                            child: widget.itemContentBuilder != null
+                                ? widget.itemContentBuilder!(conversationItem, onlineStatus)
+                                : TIMUIKitConversationItem(
                                 isCurrent: isCurrent,
                                 lastMessageBuilder: widget.lastMessageBuilder,
                                 faceUrl: conversationItem.faceUrl ?? "",

@@ -28,6 +28,7 @@ class TIMUIKitLastMsg extends StatefulWidget {
   final List<V2TimGroupAtInfo?> groupAtInfoList;
   final BuildContext context;
   final double fontSize;
+  final TextStyle? textStyle;
   bool isDisturb;
   int unreadCount;
   String draftText;
@@ -40,6 +41,7 @@ class TIMUIKitLastMsg extends StatefulWidget {
       this.unreadCount = 0,
       required this.draftText,
       required this.context,
+      this.textStyle,
       this.fontSize = 14.0})
       : super(key: key);
 
@@ -211,14 +213,14 @@ class _TIMUIKitLastMsgState extends TIMUIKitState<TIMUIKitLastMsg> {
         Text(_getDraftShowText(),
             style: TextStyle(color: theme.conversationItemDraftTextColor, fontSize: widget.fontSize)),
       if (disturbUnreadCountInfo != "")
-        Text(disturbUnreadCountInfo, style: TextStyle(color: theme.weakTextColor, fontSize: widget.fontSize)),
+        Text(disturbUnreadCountInfo, style: TextStyle(color: theme.weakTextColor, fontSize: widget.fontSize).merge(widget.textStyle)),
       if (widget.draftText != null && widget.draftText != "")
         Expanded(
           child: ExtendedText(groupTipsAbstractText,
               softWrap: true,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(height: 1, color: theme.weakTextColor, fontSize: widget.fontSize),
+              style: TextStyle(height: 1, color: theme.weakTextColor, fontSize: widget.fontSize).merge(widget.textStyle),
               specialTextSpanBuilder: DefaultSpecialTextSpanBuilder(
                 isUseQQPackage: true,
                 isUseTencentCloudChatPackage: true,
@@ -231,7 +233,7 @@ class _TIMUIKitLastMsgState extends TIMUIKitState<TIMUIKitLastMsg> {
               softWrap: true,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(height: 1, color: theme.weakTextColor, fontSize: widget.fontSize),
+              style: TextStyle(height: 1, color: theme.weakTextColor, fontSize: widget.fontSize).merge(widget.textStyle),
               specialTextSpanBuilder: DefaultSpecialTextSpanBuilder(
                 isUseQQPackage: true,
                 isUseTencentCloudChatPackage: true,
