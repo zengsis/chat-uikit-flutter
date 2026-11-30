@@ -1,5 +1,7 @@
 import 'package:tencent_cloud_chat_uikit/ui/utils/media_message_text.dart';
 import 'package:tencent_cloud_chat_uikit/ui/utils/media_message_source.dart';
+import 'package:tencent_cloud_chat_uikit/ui/utils/file_video_preview.dart';
+import 'package:tencent_cloud_chat_uikit/ui/widgets/video_screen.dart';
 import 'package:tencent_cloud_chat_sdk/enum/message_status.dart';
 import 'package:tencent_cloud_chat_uikit/ui/utils/media_message_metadata.dart';
 // ignore_for_file: avoid_print
@@ -212,9 +214,21 @@ class _TIMUIKitFileElemState extends TIMUIKitState<TIMUIKitFileElem> {
     }
   }
 
-  tryOpenFile(context, theme) async {
+  Future<void> tryOpenFile(BuildContext context, TUITheme theme) async {
     if (!PlatformUtils().isWeb && (await hasZeroSize(filePath) || widget.message.status == 3)) {
       onTIMCallback(TIMCallback(type: TIMCallbackType.INFO, infoRecommendText: "不支持 0KB 文件的传输", infoCode: 6660417));
+      return;
+    }
+    final preview = PlatformUtils().isMobile
+        ? fileVideoPreview(widget.message, filePath)
+        : null;
+    if (preview != null) {
+      if (!mounted || !context.mounted) return;
+      await Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => VideoScreen(
+              message: preview,
+              heroTag: widget.messageID,
+              videoElement: preview.videoElem!)));
       return;
     }
     try {
@@ -329,8 +343,8 @@ class _TIMUIKitFileElemState extends TIMUIKitState<TIMUIKitFileElem> {
                   if (mounted && _downloadFailed == true) setState(() => _downloadFailed = false);
                   await addAdvancedMsgListenerForDownload();
                   if (await hasFile()) {
-                    if (mounted) {
-                      tryOpenFile(context, theme);
+                    if (mounted && context.mounted) {
+                      await tryOpenFile(context, theme);
                     } else {
                       onTIMCallback(
                         TIMCallback(
