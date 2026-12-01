@@ -33,6 +33,7 @@ const _mediaTexts = {
     'id': 'Unduhan gagal. Ketuk untuk mencoba lagi.'
   },
   'justNow': {
+    'ko': '방금',
     'zh_CN': '刚刚',
     'zh_TW': '剛剛',
     'en': 'Just now',
@@ -42,6 +43,7 @@ const _mediaTexts = {
     'id': 'Baru saja'
   },
   'unplayable': {
+    'ko': '이 동영상을 재생할 수 없습니다. 파일에서 보내세요.',
     'zh_CN': '无法播放此视频，请从文件入口发送',
     'zh_TW': '無法播放此影片，請從檔案入口傳送',
     'en': 'Unable to play this video. Send it from Files.',
@@ -51,6 +53,7 @@ const _mediaTexts = {
     'id': 'Video tidak dapat diputar. Kirim melalui File.'
   },
   'failed': {
+    'ko': '전송하지 못했습니다. 다시 시도하세요.',
     'zh_CN': '发送失败，请重试',
     'zh_TW': '傳送失敗，請重試',
     'en': 'Sending failed. Try again.',
