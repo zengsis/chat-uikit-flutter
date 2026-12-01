@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'forward_confirmation_dialog.dart';
 import 'package:tencent_chat_i18n_tool/tencent_chat_i18n_tool.dart';
 import 'package:tencent_cloud_chat_sdk/models/v2_tim_conversation.dart'
     if (dart.library.html) 'package:tencent_cloud_chat_sdk/web/compatible_models/v2_tim_conversation.dart';
@@ -23,7 +23,11 @@ class ForwardMessageScreen extends StatefulWidget {
   final VoidCallback? onClose;
 
   const ForwardMessageScreen(
-      {Key? key, this.isMergerForward = false, required this.conversationType, required this.model, this.onClose})
+      {Key? key,
+      this.isMergerForward = false,
+      required this.conversationType,
+      required this.model,
+      this.onClose})
       : super(key: key);
 
   @override
@@ -32,16 +36,17 @@ class ForwardMessageScreen extends StatefulWidget {
 
 class _ForwardMessageScreenState extends TIMUIKitState<ForwardMessageScreen> {
   final TUIChatGlobalModel model = serviceLocator<TUIChatGlobalModel>();
-  final TUISelfInfoViewModel _selfInfoViewModel = serviceLocator<TUISelfInfoViewModel>();
+  final TUISelfInfoViewModel _selfInfoViewModel =
+      serviceLocator<TUISelfInfoViewModel>();
   List<V2TimConversation> _conversationList = [];
   bool isMultiSelect = false;
 
   String _getMergerMessageTitle() {
     if (widget.conversationType == ConvType.c2c) {
-      final option1 =
-          (_selfInfoViewModel.loginInfo?.nickName != null && _selfInfoViewModel.loginInfo!.nickName!.isNotEmpty)
-              ? _selfInfoViewModel.loginInfo?.nickName
-              : _selfInfoViewModel.loginInfo?.userID;
+      final option1 = (_selfInfoViewModel.loginInfo?.nickName != null &&
+              _selfInfoViewModel.loginInfo!.nickName!.isNotEmpty)
+          ? _selfInfoViewModel.loginInfo?.nickName
+          : _selfInfoViewModel.loginInfo?.userID;
       // Chat History for xx
       return TIM_t_para("{{option1}}的聊天记录", "$option1的聊天记录")(option1: option1);
     } else {
@@ -51,7 +56,9 @@ class _ForwardMessageScreenState extends TIMUIKitState<ForwardMessageScreen> {
 
   List<String> _getAbstractList() {
     return widget.model.getSelectedMessageList().map((e) {
-      final sender = (e.nickName != null && e.nickName!.isNotEmpty) ? e.nickName : e.sender;
+      final sender = (e.nickName != null && e.nickName!.isNotEmpty)
+          ? e.nickName
+          : e.sender;
       return "$sender: ${model.abstractMessageBuilder != null ? model.abstractMessageBuilder!(e) : MessageUtils.getAbstractMessageAsync(e, [])}";
     }).toList();
   }
@@ -70,7 +77,8 @@ class _ForwardMessageScreenState extends TIMUIKitState<ForwardMessageScreen> {
         context: context,
       );
     } else {
-      await widget.model.sendForwardMessage(conversationList: _conversationList);
+      await widget.model
+          .sendForwardMessage(conversationList: _conversationList);
     }
     widget.model.updateMultiSelectStatus(false);
 
@@ -86,23 +94,10 @@ class _ForwardMessageScreenState extends TIMUIKitState<ForwardMessageScreen> {
     return showDialog<bool>(
       context: context,
       builder: (context) {
-        return CupertinoAlertDialog(
-          title: Text(TIM_t("您确定进行转发吗？")),
-          actions: [
-            CupertinoDialogAction(
-              child: Text(TIM_t("确定")),
-              onPressed: () {
-                Navigator.of(context).pop(true);
-              },
-            ),
-            CupertinoDialogAction(
-              child: Text(TIM_t("取消")),
-              isDestructiveAction: true,
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
+        return ForwardConfirmationDialog(
+          title: TIM_t("您确定进行转发吗？"),
+          cancelText: TIM_t("取消"),
+          confirmText: TIM_t("确定"),
         );
       },
     );
@@ -116,7 +111,8 @@ class _ForwardMessageScreenState extends TIMUIKitState<ForwardMessageScreen> {
 
   @override
   Widget tuiBuild(BuildContext context, TUIKitBuildValue value) {
-    final isDesktopScreen = TUIKitScreenUtils.getFormFactor(context) == DeviceType.Desktop;
+    final isDesktopScreen =
+        TUIKitScreenUtils.getFormFactor(context) == DeviceType.Desktop;
     final TUITheme theme = value.theme;
     if (isDesktopScreen) {
       isMultiSelect = true;

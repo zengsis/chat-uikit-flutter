@@ -1,3 +1,7 @@
+import 'package:tencent_cloud_chat_uikit/ui/widgets/im_compatible_video.dart';
+import 'package:tencent_cloud_chat_uikit/ui/utils/platform.dart';
+import 'package:tencent_cloud_chat_uikit/ui/utils/logger.dart';
+import 'package:tencent_cloud_chat_uikit/ui/utils/media_toast.dart';
 import 'package:flutter/foundation.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:better_player_plus/better_player_plus.dart';
@@ -31,7 +35,9 @@ class TIMUIKitVideoPlayer extends StatefulWidget {
 class TIMUIKitVideoPlayerState extends State<TIMUIKitVideoPlayer> {
   BetterPlayerController? player;
   bool failed = false, downloading = false;
+  VoidCallback? _dismissToast;
   int generation = 0;
+  String? _compatibleSource;
 
   @override
   void initState() {
@@ -44,6 +50,7 @@ class TIMUIKitVideoPlayerState extends State<TIMUIKitVideoPlayer> {
     final request = ++generation;
     player?.dispose();
     player = null;
+    _compatibleSource = null;
     setState(() => failed = false);
     try {
       if (!widget.isSending || localMessageVideo(widget.message) == null) {
@@ -74,6 +81,9 @@ class TIMUIKitVideoPlayerState extends State<TIMUIKitVideoPlayer> {
     final controller = BetterPlayerController(config);
     player = controller;
     controller.addEventsListener((event) {
+      if (event.betterPlayerEventType == BetterPlayerEventType.exception) {
+        _decodeFailure(event.parameters?['exception'], path, request);
+      }
       if (event.betterPlayerEventType == BetterPlayerEventType.initialized &&
           mounted &&
           request == generation) {
@@ -88,12 +98,33 @@ class TIMUIKitVideoPlayerState extends State<TIMUIKitVideoPlayer> {
               online
                   ? BetterPlayerDataSourceType.network
                   : BetterPlayerDataSourceType.file,
-              path))
+              path,
+              videoFormat: BetterPlayerVideoFormat.other))
           .timeout(const Duration(seconds: 20));
       if (mounted && request == generation) setState(() {});
-    } catch (_) {
-      if (mounted && request == generation) setState(() => failed = true);
+    } catch (error) {
+      if (!mounted || request != generation) return;
+      if (!_decodeFailure(error, path, request)) setState(() => failed = true);
     }
+  }
+
+  bool _decodeFailure(Object? error, String source, int request) {
+    if (!mounted || request != generation || _compatibleSource != null)
+      return false;
+    final text = error.toString().toLowerCase();
+    if (!PlatformUtils().isAndroid ||
+        !['mediacodec', 'decoder', 'exceeds_capabilities'].any(text.contains)) {
+      return false;
+    }
+    final old = player;
+    player = null;
+    setState(() {
+      _compatibleSource = source;
+      failed = false;
+    });
+    old?.dispose();
+    outputLogger.i('scope=im.media event=compatible_playback_selected');
+    return true;
   }
 
   Future<void> download() async {
@@ -129,9 +160,9 @@ class TIMUIKitVideoPlayerState extends State<TIMUIKitVideoPlayer> {
 
   void _showDownloadResult(bool success) {
     if (ModalRoute.of(context)?.isCurrent == false) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content:
-            Text(label(success ? 'downloadSucceeded' : 'downloadFailed'))));
+    _dismissToast?.call();
+    _dismissToast = showMediaToast(
+        context, label(success ? 'downloadSucceeded' : 'downloadFailed'));
   }
 
   String label(String key) =>
@@ -166,6 +197,7 @@ class TIMUIKitVideoPlayerState extends State<TIMUIKitVideoPlayer> {
   @override
   void dispose() {
     generation++;
+    _dismissToast?.call();
     player?.dispose();
     super.dispose();
   }
@@ -176,6 +208,21 @@ class TIMUIKitVideoPlayerState extends State<TIMUIKitVideoPlayer> {
       return Center(
           child: Text(TIM_t('视频加载失败'),
               style: const TextStyle(color: Colors.white70)));
+    }
+    final compatible = _compatibleSource;
+    if (compatible != null) {
+      return IMCompatibleVideo(
+          key: ValueKey((compatible, generation)),
+          source: compatible,
+          onSave: widget.onSave ?? download,
+          saving: widget.saving || downloading,
+          onError: () {
+            if (mounted)
+              setState(() {
+                _compatibleSource = null;
+                failed = true;
+              });
+          });
     }
     if (failed) return errorView();
     final controller = player;

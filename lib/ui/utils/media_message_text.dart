@@ -13,6 +13,7 @@ String mediaMessageText(String key, {String? locale}) {
 
 const _mediaTexts = {
   'downloadSucceeded': {
+    'ko': '다운로드 완료',
     'zh_CN': '下载成功',
     'zh_TW': '下載成功',
     'en': 'Download successful',
@@ -22,6 +23,7 @@ const _mediaTexts = {
     'id': 'Unduhan berhasil'
   },
   'downloadFailed': {
+    'ko': '다운로드하지 못했습니다. 다시 시도하세요.',
     'zh_CN': '下载失败，点击重试',
     'zh_TW': '下載失敗，點擊重試',
     'en': 'Download failed. Tap to retry.',
@@ -58,6 +60,7 @@ const _mediaTexts = {
     'id': 'Gagal mengirim. Coba lagi.'
   },
   'playFailed': {
+    'ko': '동영상을 재생할 수 없습니다',
     'zh_CN': '视频播放失败',
     'zh_TW': '影片播放失敗',
     'en': 'Video playback failed',
@@ -67,6 +70,7 @@ const _mediaTexts = {
     'id': 'Video gagal diputar'
   },
   'retry': {
+    'ko': '다시 시도',
     'zh_CN': '重试',
     'zh_TW': '重試',
     'en': 'Retry',
@@ -76,6 +80,7 @@ const _mediaTexts = {
     'id': 'Coba lagi'
   },
   'original': {
+    'ko': '원본 파일 다운로드',
     'zh_CN': '下载原文件',
     'zh_TW': '下載原始檔案',
     'en': 'Download original',
