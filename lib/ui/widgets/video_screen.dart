@@ -1,3 +1,4 @@
+import 'package:tencent_cloud_chat_uikit/ui/utils/media_toast.dart';
 import 'package:tencent_cloud_chat_uikit/ui/utils/media_message_source.dart';
 import 'package:tencent_cloud_chat_uikit/ui/utils/media_message_metadata.dart';
 import 'dart:convert';
@@ -174,13 +175,15 @@ class _VideoScreenState extends TIMUIKitState<VideoScreen> {
   void _showSaveResult(bool success) {
     if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
     final text = success ? TIM_t("视频保存成功") : TIM_t("视频保存失败");
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    _dismissToast?.call();
+    _dismissToast = showMediaToast(context, text);
     onTIMCallback(TIMCallback(
         type: TIMCallbackType.INFO,
         infoRecommendText: text,
         infoCode: success ? 6660402 : 6660403));
   }
 
+  VoidCallback? _dismissToast;
   bool _savingVideo = false;
   Future<void> _saveVideo() async {
     if (_savingVideo) return;
@@ -206,6 +209,7 @@ class _VideoScreenState extends TIMUIKitState<VideoScreen> {
 
   @override
   void dispose() {
+    _dismissToast?.call();
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
     ]);

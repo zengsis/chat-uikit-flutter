@@ -52,7 +52,11 @@ class TIMUIKitConfig {
   /// If null, TUIKit will respect the host app's `MediaQuery.textScaler` (system accessibility).
   final double? textScaleFactor;
 
-  const TIMUIKitConfig( {
+  /// 由宿主应用统一呈现媒体下载/保存提示，返回值用于离页时撤销提示。
+  final VoidCallback Function(BuildContext context, String message)?
+      showMediaToast;
+
+  const TIMUIKitConfig({
     this.defaultAvatarAssetPath,
     this.showDesktopModalFunc,
     this.isPreloadMessagesAfterInit = true,
@@ -60,5 +64,6 @@ class TIMUIKitConfig {
     this.isCheckDiskStorageSpace = true,
     this.isShowOnlineStatus = true,
     this.textScaleFactor,
+    this.showMediaToast,
   });
 }
