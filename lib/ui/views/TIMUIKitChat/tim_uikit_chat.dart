@@ -1,3 +1,4 @@
+import 'package:tencent_cloud_chat_uikit/ui/views/TIMUIKitChat/chat_thread_style.dart';
 // ignore_for_file: must_be_immutable, avoid_print
 
 import 'package:desktop_drop/desktop_drop.dart';
@@ -527,7 +528,7 @@ class _TUIChatState extends TIMUIKitState<TIMUIKitChat> {
                           if (_joinInGroupCallWidget != null) Center(child: _joinInGroupCallWidget!),
                           Expanded(
                               child: Container(
-                            color: theme.chatBgColor,
+                            color: ChatThreadStyle.of(context)?.background ?? theme.chatBgColor,
                             child: Align(
                                 key: alignKey,
                                 alignment: Alignment.topCenter,

@@ -11,6 +11,7 @@ import 'package:tencent_chat_i18n_tool/tencent_chat_i18n_tool.dart';
 import 'package:tencent_cloud_chat_uikit/base_widgets/tim_ui_kit_base.dart';
 import 'package:tencent_cloud_chat_uikit/base_widgets/tim_ui_kit_state.dart';
 import 'package:tencent_cloud_chat_uikit/ui/utils/platform.dart';
+import 'package:tencent_cloud_chat_uikit/ui/views/TIMUIKitChat/chat_thread_style.dart';
 import 'package:tencent_cloud_chat_uikit/theme/tui_theme.dart';
 
 class PermissionRequestInfo extends StatefulWidget {
@@ -295,8 +296,17 @@ class Permissions {
 
     PackageInfo packageInfo = await PackageInfo.fromPlatform();
     String appName = packageInfo.appName;
+    if (!context.mounted) return false;
     final option2 = _names(context)[value];
     final permissionText = _permissionText(context, appName, value);
+    final showPrompt = ChatThreadStyle.of(context)?.showPermissionDialog;
+    if (showPrompt != null) {
+      if (await showPrompt(context, value, appName, option2, permissionText) == true) {
+        await openAppSettings();
+      }
+      // 前往设置不代表已获得权限，仍由下次操作检查系统状态。
+      return false;
+    }
 
     void closeDialog() {
       Navigator.of(context).pop(false);

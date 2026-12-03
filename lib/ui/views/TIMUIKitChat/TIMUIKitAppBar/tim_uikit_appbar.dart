@@ -1,3 +1,4 @@
+import 'package:tencent_cloud_chat_uikit/ui/views/TIMUIKitChat/chat_thread_style.dart';
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
@@ -204,7 +205,7 @@ class _TIMUIKitAppBarState extends TIMUIKitState<TIMUIKitAppBar> {
     final appBar = AppBar(
       // 统一默认导航栏背景为白色，如需自定义可通过 config.backgroundColor 传入
       backgroundColor:
-          setAppbar?.backgroundColor ?? Colors.white,
+          ChatThreadStyle.of(context)?.background ?? setAppbar?.backgroundColor ?? Colors.white,
       actionsIconTheme: setAppbar?.actionsIconTheme,
       foregroundColor: setAppbar?.foregroundColor,
       elevation: setAppbar?.elevation ?? (isDesktopScreen ? 0 : 1),

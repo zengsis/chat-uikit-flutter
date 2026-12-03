@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../chat_thread_style.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:tencent_chat_i18n_tool/tencent_chat_i18n_tool.dart';
@@ -303,7 +304,9 @@ class _SendSoundMessageState extends TIMUIKitState<SendSoundMessage> {
       onLongPressMoveUpdate: onLongPressUpdate,
       onLongPressEnd: onLongPressEnd,
       onLongPressCancel: onLonePressCancel,
-      child: Container(
+      child: ChatThreadStyle.of(context) != null
+          ? ChatThreadVoiceButton(label: TIM_t("按住说话"), pressed: isRecording)
+          : Container(
         height: 35,
         color: isRecording ? theme.weakBackgroundColor : Colors.white,
         alignment: Alignment.center,

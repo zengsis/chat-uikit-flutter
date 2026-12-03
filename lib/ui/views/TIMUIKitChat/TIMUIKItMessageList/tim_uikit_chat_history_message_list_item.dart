@@ -1,3 +1,4 @@
+import 'package:tencent_cloud_chat_uikit/ui/views/TIMUIKitChat/chat_thread_style.dart';
 import 'dart:convert';
 import 'dart:math';
 
@@ -694,14 +695,15 @@ class _TIMUIKItHistoryMessageListItemState extends TIMUIKitState<TIMUIKitHistory
   }
 
   Widget _timeDividerBuilder(theme, int timeStamp, TUIChatSeparateViewModel model) {
+    final thread = ChatThreadStyle.of(context);
     return Container(
       alignment: Alignment.center,
-      margin: const EdgeInsets.symmetric(vertical: 20),
+      margin: EdgeInsets.symmetric(vertical: thread == null ? 20 : 12),
       child: Text(
         model.chatConfig.timeDividerConfig?.timestampParser != null
             ? (model.chatConfig.timeDividerConfig?.timestampParser!(timeStamp))!
             : TimeAgo(locale: Localizations.localeOf(context).toString()).getTimeForMessage(timeStamp),
-        style: widget.themeData?.timelineTextStyle ??
+        style: thread?.body.copyWith(fontSize: 12, height: 22/12, color: const Color(0xFF8B91A1)) ?? widget.themeData?.timelineTextStyle ??
             TextStyle(
               fontSize: 12,
               color: theme.chatTimeDividerTextColor,
@@ -1263,6 +1265,10 @@ class _TIMUIKItHistoryMessageListItemState extends TIMUIKitState<TIMUIKitHistory
       }
     }
 
+    final thread = ChatThreadStyle.of(context);
+    final edge = thread == null ? 16.0 : 12.0;
+    final avatar = thread == null ? 40.0 : 36.0;
+    final gap = thread == null ? 13.0 : 8.0;
     return VisibilityDetector(
       key: Key(message.id ?? message.msgID!),
       // 判断消息是否可见
@@ -1274,8 +1280,8 @@ class _TIMUIKItHistoryMessageListItemState extends TIMUIKitState<TIMUIKitHistory
       },
       child: LayoutBuilder(
         builder: (context, constraints) => Container(
-          padding: EdgeInsets.only(left: isSelf ? 0 : 16, right: isSelf ? 16 : 0),
-          margin: widget.padding ?? const EdgeInsets.only(bottom: 20),
+          padding: EdgeInsets.only(left: isSelf ? 0 : edge, right: isSelf ? edge : 0),
+          margin: widget.padding ?? EdgeInsets.only(bottom: thread == null ? 20 : 24),
           child: Row(
             key: _key,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1367,10 +1373,10 @@ class _TIMUIKItHistoryMessageListItemState extends TIMUIKitState<TIMUIKitHistory
                                         ? const EdgeInsets.only(top: 2)
                                         : null,
                                     child: SizedBox(
-                                      width: 40,
-                                      height: 40,
+                                      width: avatar,
+                                      height: avatar,
                                       child: Avatar(
-                                        borderRadius: widget.themeData?.avatarBorderRadius,
+                                        borderRadius: thread == null ? widget.themeData?.avatarBorderRadius : BorderRadius.circular(18),
                                         faceUrl: faceUrl ?? "",
                                         showName: MessageUtils.getDisplayName(message),
                                       ),
@@ -1387,7 +1393,7 @@ class _TIMUIKItHistoryMessageListItemState extends TIMUIKitState<TIMUIKitHistory
                           ),
                         Container(
                           margin: widget.showAvatar
-                              ? (isSelf ? const EdgeInsets.only(right: 13) : const EdgeInsets.only(left: 13))
+                              ? (isSelf ? EdgeInsets.only(right: gap) : EdgeInsets.only(left: gap))
                               : null,
                           child: Column(
                             crossAxisAlignment: isSelf ? CrossAxisAlignment.end : CrossAxisAlignment.start,
@@ -1482,8 +1488,8 @@ class _TIMUIKItHistoryMessageListItemState extends TIMUIKitState<TIMUIKitHistory
                           widget.userAvatarBuilder != null
                               ? widget.userAvatarBuilder!(context, message)
                               : SizedBox(
-                                  width: 40,
-                                  height: 40,
+                                  width: avatar,
+                                  height: avatar,
                                   child: InkWell(
                                     onTapDown: (details) {
                                       if (widget.onTapForOthersPortrait != null && widget.allowAvatarTap) {
@@ -1491,7 +1497,7 @@ class _TIMUIKItHistoryMessageListItemState extends TIMUIKitState<TIMUIKitHistory
                                       }
                                     },
                                     child: Avatar(
-                                      borderRadius: widget.themeData?.avatarBorderRadius,
+                                      borderRadius: thread == null ? widget.themeData?.avatarBorderRadius : BorderRadius.circular(18),
                                       faceUrl: faceUrl ?? "",
                                       showName: MessageUtils.getDisplayName(message)),
                                   ),

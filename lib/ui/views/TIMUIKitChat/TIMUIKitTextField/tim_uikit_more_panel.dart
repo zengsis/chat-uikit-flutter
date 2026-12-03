@@ -1,3 +1,4 @@
+import 'package:tencent_cloud_chat_uikit/ui/views/TIMUIKitChat/chat_thread_style.dart';
 import 'package:tencent_cloud_chat_uikit/ui/widgets/mobile_attachment_picker.dart';
 // ignore_for_file: unused_field, avoid_print, unused_import
 
@@ -616,6 +617,16 @@ class _MorePanelState extends TIMUIKitState<MorePanel> {
   Widget tuiBuild(BuildContext context, TUIKitBuildValue value) {
     final TUITheme theme = value.theme;
     final TUIChatSeparateViewModel model = Provider.of<TUIChatSeparateViewModel>(context);
+    if (ChatThreadStyle.of(context) != null) {
+      const icons = {'photo': 'photo', 'image': 'photo', 'take_photo': 'camera',
+        'video': 'video', 'take_video': 'video', 'file': 'file'};
+      return ChatThreadTools(tools: [
+        for (final item in itemList(model, theme))
+          ChatThreadTool(item.title, icons.containsKey(item.id)
+              ? ChatThreadStyle.icon(icons[item.id]!, size: 28)
+              : item.icon, () => item.onTap?.call(context)),
+      ]);
+    }
     final screenWidth = MediaQuery.of(context).size.width;
     return Container(
       height: 248,

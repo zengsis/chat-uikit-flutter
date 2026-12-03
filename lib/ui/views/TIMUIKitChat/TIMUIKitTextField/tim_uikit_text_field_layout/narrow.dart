@@ -1,3 +1,4 @@
+import 'package:tencent_cloud_chat_uikit/ui/views/TIMUIKitChat/chat_thread_style.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -167,6 +168,9 @@ class _TIMUIKitTextFieldLayoutNarrowState extends TIMUIKitState<TIMUIKitTextFiel
       widget.focusNode.hasFocus && (ModalRoute.of(context)?.isCurrent ?? true);
 
   double _resolvePanelHeight() {
+    if (showMore && ChatThreadStyle.of(context) != null) {
+      return ChatThreadStyle.panelHeight + (bottomPadding ?? 0);
+    }
     final fallback = 248.0 + (bottomPadding ?? 0.0);
     // 优先使用本地实时记录的最近一次键盘高度（无 debounce 延迟）
     if (_lastKeyboardHeight > 0) return _lastKeyboardHeight;
@@ -423,7 +427,7 @@ class _TIMUIKitTextFieldLayoutNarrowState extends TIMUIKitState<TIMUIKitTextFiel
     if (haveRepliedMessage) {
       final String text = "${MessageUtils.getDisplayName(repliedMessage)}:${getAbstractMessage(repliedMessage)}";
       return Container(
-        color: widget.backgroundColor ?? hexToColor("f5f5f6"),
+        color: ChatThreadStyle.of(context) != null ? ChatThreadStyle.controls : widget.backgroundColor ?? hexToColor("f5f5f6"),
         alignment: Alignment.centerLeft,
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
         child: Row(
@@ -486,6 +490,8 @@ class _TIMUIKitTextFieldLayoutNarrowState extends TIMUIKitState<TIMUIKitTextFiel
       }
     }, const Duration(milliseconds: 80));
 
+    final thread = ChatThreadStyle.of(context);
+    final showToolsAction = showMoreButton || (thread != null && showSendSoundText);
     final MediaQueryData data = MediaQuery.of(context);
     EdgeInsets padding = data.padding;
     if (bottomPadding == null || padding.bottom > bottomPadding!) {
@@ -498,12 +504,14 @@ class _TIMUIKitTextFieldLayoutNarrowState extends TIMUIKitState<TIMUIKitTextFiel
         children: [
           _buildRepliedMessage(widget.repliedMessage),
           Container(
-            color: widget.backgroundColor ?? hexToColor("f5f5f6"),
+            color: thread != null ? ChatThreadStyle.controls : widget.backgroundColor ?? hexToColor("f5f5f6"),
             child: Column(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                  constraints: const BoxConstraints(minHeight: 50),
+                  decoration: thread == null ? null : const BoxDecoration(border: ChatThreadStyle.topRule),
+                  padding: thread == null ? const EdgeInsets.symmetric(vertical: 8, horizontal: 16)
+                      : const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                  constraints: BoxConstraints(minHeight: thread == null ? 50 : 60),
                   child: Row(
                     children: [
                       if (PlatformUtils().isMobile && widget.showSendAudio)
@@ -525,7 +533,10 @@ class _TIMUIKitTextFieldLayoutNarrowState extends TIMUIKitState<TIMUIKitTextFiel
                               });
                             }
                           },
-                          child: SvgPicture.asset(
+                          child: thread != null
+                              ? SizedBox.square(dimension: 40, child: Center(
+                                  child: ChatThreadStyle.icon(showSendSoundText ? 'keyboard' : 'voice')))
+                              : SvgPicture.asset(
                             showSendSoundText ? 'images/keyboard.svg' : 'images/voice.svg',
                             package: 'tencent_cloud_chat_uikit',
                             color: const Color.fromRGBO(68, 68, 68, 1),
@@ -533,9 +544,7 @@ class _TIMUIKitTextFieldLayoutNarrowState extends TIMUIKitState<TIMUIKitTextFiel
                             width: 28,
                           ),
                         ),
-                      const SizedBox(
-                        width: 10,
-                      ),
+                      SizedBox(width: thread == null ? 10 : 8),
                       Expanded(
                         child: showSendSoundText
                             ? SendSoundMessage(
@@ -581,7 +590,8 @@ class _TIMUIKitTextFieldLayoutNarrowState extends TIMUIKitState<TIMUIKitTextFiel
                                             });
                                           },
                                           textAlignVertical: TextAlignVertical.top,
-                                          decoration: InputDecoration(
+                                          style: thread?.body,
+                                          decoration: thread != null ? ChatThreadStyle.inputDecoration(widget.hintText) : InputDecoration(
                                               border: InputBorder.none,
                                               hintStyle: const TextStyle(
                                                 // fontSize: 10,
@@ -646,16 +656,17 @@ class _TIMUIKitTextFieldLayoutNarrowState extends TIMUIKitState<TIMUIKitTextFiel
                                 ),
                               ]),
                       ),
-                      const SizedBox(
-                        width: 10,
-                      ),
+                      SizedBox(width: thread == null ? 10 : 8),
                       if (widget.showSendEmoji)
                         InkWell(
                           onTap: () {
                             _openEmojiPanel();
                             widget.goDownBottom();
                           },
-                          child: PlatformUtils().isWeb
+                          child: thread != null
+                              ? SizedBox.square(dimension: 40, child: Center(
+                                  child: ChatThreadStyle.icon(showEmojiPanel ? 'keyboard' : 'emoji')))
+                              : PlatformUtils().isWeb
                               ? Icon(showEmojiPanel ? Icons.keyboard_alt_outlined : Icons.mood_outlined,
                                   color: hexToColor("5c6168"), size: 32)
                               : SvgPicture.asset(
@@ -666,17 +677,17 @@ class _TIMUIKitTextFieldLayoutNarrowState extends TIMUIKitState<TIMUIKitTextFiel
                                   width: 28,
                                 ),
                         ),
-                      const SizedBox(
-                        width: 10,
-                      ),
-                      if (widget.showMorePanel && showMoreButton)
+                      SizedBox(width: thread == null ? 10 : 0),
+                      if (widget.showMorePanel && showToolsAction)
                         InkWell(
                           onTap: () {
                             // model.sendCustomMessage(data: "a", convID: model.currentSelectedConv, convType: model.currentSelectedConvType == 1 ? ConvType.c2c : ConvType.group);
                             _openMore();
                             widget.goDownBottom();
                           },
-                          child: PlatformUtils().isWeb
+                          child: thread != null
+                              ? SizedBox.square(dimension: 40, child: Center(child: ChatThreadStyle.icon('plus')))
+                              : PlatformUtils().isWeb
                               ? Icon(Icons.add_circle_outline_outlined, color: hexToColor("5c6168"), size: 32)
                               : SvgPicture.asset(
                                   'images/add.svg',
@@ -686,7 +697,7 @@ class _TIMUIKitTextFieldLayoutNarrowState extends TIMUIKitState<TIMUIKitTextFiel
                                   width: 28,
                                 ),
                         ),
-                      if ((isAndroidDevice() || isWebDevice()) && !showMoreButton)
+                      if ((isAndroidDevice() || isWebDevice()) && !showToolsAction)
                         SizedBox(
                           height: 32.0,
                           child: ElevatedButton(

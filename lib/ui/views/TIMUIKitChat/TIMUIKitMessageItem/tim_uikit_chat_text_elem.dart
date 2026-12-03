@@ -1,3 +1,4 @@
+import 'package:tencent_cloud_chat_uikit/ui/views/TIMUIKitChat/chat_thread_style.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -195,28 +196,22 @@ class _TIMUIKitTextElemState extends TIMUIKitState<TIMUIKitTextElem> {
     final backgroundColor =
         isShowJumpState ? const Color.fromRGBO(245, 166, 35, 1) : (widget.backgroundColor ?? defaultStyle);
 
-    return Container(
-      padding: widget.textPadding ?? EdgeInsets.all(isDesktopScreen ? 12 : 10),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: widget.borderRadius ?? borderRadius,
-      ),
-      constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.6),
-      child: Column(
+    final thread = ChatThreadStyle.of(context);
+    final content = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // If the [elemType] is text message, it will not be null here.
           // You can render the widget from extension directly, with a [TextStyle] optionally.
           widget.chatModel.chatConfig.urlPreviewType != UrlPreviewType.none
               ? textWithLink!(
-                  style: widget.fontStyle ??
+                  style: thread?.body ?? widget.fontStyle ??
                       TextStyle(
                           fontSize: isDesktopScreen ? 14 : 16,
                           textBaseline: TextBaseline.ideographic,
                           height: widget.chatModel.chatConfig.textHeight))
               : ExtendedText(widget.message.textElem?.text ?? "",
                   softWrap: true,
-                  style: widget.fontStyle ??
+                  style: thread?.body ?? widget.fontStyle ??
                       TextStyle(fontSize: isDesktopScreen ? 14 : 16, height: widget.chatModel.chatConfig.textHeight),
                   specialTextSpanBuilder: DefaultSpecialTextSpanBuilder(
                     isUseQQPackage: widget.chatModel.chatConfig.stickerPanelConfig?.useQQStickerPackage ?? true,
@@ -235,7 +230,19 @@ class _TIMUIKitTextElemState extends TIMUIKitState<TIMUIKitTextElem> {
             _renderPreviewWidget()!,
           if (widget.isShowMessageReaction ?? true) TIMUIKitMessageReactionShowPanel(message: widget.message)
         ],
+    );
+    if (thread != null) {
+      return ChatThreadBubble(self: widget.isFromSelf,
+        highlight: isShowJumpState ? backgroundColor : null, child: content);
+    }
+    return Container(
+      padding: widget.textPadding ?? EdgeInsets.all(isDesktopScreen ? 12 : 10),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: widget.borderRadius ?? borderRadius,
       ),
+      constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.6),
+      child: content,
     );
   }
 }

@@ -97,9 +97,13 @@ class TUIProfileViewModel extends ChangeNotifier {
   }
 
   Future<V2TimCallback> pinedConversation(bool isPined, String convID) async {
+    final profile = _userProfile;
     final res = await _conversationService.pinConversation(conversationID: convID, isPinned: isPined);
-    _userProfile?.conversation!.isPinned = isPined;
-    notifyListeners();
+    if (res.code == 0 && profile != null && identical(profile, _userProfile)) {
+      profile.conversation ??= V2TimConversation(conversationID: convID, type: 1, userID: profile.friendInfo?.userID);
+      profile.conversation!.isPinned = isPined;
+      if (hasListeners) notifyListeners();
+    }
     return res;
   }
 
@@ -116,7 +120,7 @@ class TUIProfileViewModel extends ChangeNotifier {
           _friendType = 0;
         }
       }
-      notifyListeners();
+      if (hasListeners) notifyListeners();
       return res;
     } else {
       final res = await _friendshipServices.deleteFromBlackList(userIDList: [userID]);
@@ -126,14 +130,14 @@ class TUIProfileViewModel extends ChangeNotifier {
           _shouldAddToBlackList = false;
           final checkFriend = await _friendshipServices
               .checkFriend(userIDList: [userID], checkType: FriendTypeEnum.V2TIM_FRIEND_TYPE_SINGLE);
-          if (checkFriend != null) {
+          if (checkFriend != null && checkFriend.isNotEmpty) {
             final res = checkFriend.first;
             _friendType = res.resultType;
           }
         }
       }
       _friendShipViewModel.loadBlockListData();
-      notifyListeners();
+      if (hasListeners) notifyListeners();
       return res;
     }
   }
@@ -196,7 +200,7 @@ class TUIProfileViewModel extends ChangeNotifier {
     if (res.code == 0) {
       _isDisturb = isDisturb;
     }
-    notifyListeners();
+    if (hasListeners) notifyListeners();
     return res;
   }
 
